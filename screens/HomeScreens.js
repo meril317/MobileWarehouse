@@ -9,7 +9,10 @@ import {
   Alert,
 } from 'react-native';
 
-export default function HomeScreens() {
+export default function HomeScreens({
+  products = [],
+  transactions = [],
+}) {
   const handleNotification = () => {
     Alert.alert(
       'Notifikasi',
@@ -17,11 +20,29 @@ export default function HomeScreens() {
     );
   };
 
+  // Menghitung ringkasan data gudang
+  const totalBarang = products.length;
+
+  const totalStok = products.reduce(
+    (total, item) =>
+      total + Number(item.stock || 0),
+    0
+  );
+
+  const totalMasuk = transactions.filter(
+    item => item.type === 'Masuk'
+  ).length;
+
+  const totalKeluar = transactions.filter(
+    item => item.type === 'Keluar'
+  ).length;
+
   return (
     <ScrollView
       style={styles.container}
       showsVerticalScrollIndicator={false}
     >
+      {/* HEADER */}
       <View style={styles.header}>
         <View>
           <Text style={styles.smallText}>
@@ -42,6 +63,7 @@ export default function HomeScreens() {
         </Pressable>
       </View>
 
+      {/* WELCOME CARD */}
       <View style={styles.welcomeCard}>
         <Text style={styles.welcome}>
           Halo, Meril!
@@ -61,39 +83,91 @@ export default function HomeScreens() {
         </Text>
       </View>
 
+      {/* RINGKASAN GUDANG */}
       <Text style={styles.sectionTitle}>
         Ringkasan Gudang
       </Text>
 
       <View style={styles.statsContainer}>
+
+        {/* TOTAL BARANG */}
         <View style={styles.statCard}>
-          <Text style={styles.statIcon}>📦</Text>
-          <Text style={styles.statNumber}>70</Text>
-          <Text style={styles.statLabel}>Barang</Text>
+          <Text style={styles.statIcon}>
+            📦
+          </Text>
+
+          <Text style={styles.statNumber}>
+            {totalBarang}
+          </Text>
+
+          <Text style={styles.statLabel}>
+            Total Barang
+          </Text>
         </View>
 
+        {/* TOTAL STOK */}
         <View style={styles.statCard}>
-          <Text style={styles.statIcon}>📥</Text>
-          <Text style={styles.statNumber}>40</Text>
-          <Text style={styles.statLabel}>Barang Masuk</Text>
+          <Text style={styles.statIcon}>
+            📊
+          </Text>
+
+          <Text style={styles.statNumber}>
+            {totalStok}
+          </Text>
+
+          <Text style={styles.statLabel}>
+            Total Stok
+          </Text>
         </View>
 
+        {/* BARANG MASUK */}
         <View style={styles.statCard}>
-          <Text style={styles.statIcon}>📤</Text>
-          <Text style={styles.statNumber}>400</Text>
-          <Text style={styles.statLabel}>Barang Keluar</Text>
+          <Text style={styles.statIcon}>
+            📥
+          </Text>
+
+          <Text style={styles.statNumber}>
+            {totalMasuk}
+          </Text>
+
+          <Text style={styles.statLabel}>
+            Barang Masuk
+          </Text>
         </View>
+
+        {/* BARANG KELUAR */}
+        <View style={styles.statCard}>
+          <Text style={styles.statIcon}>
+            📤
+          </Text>
+
+          <Text style={styles.statNumber}>
+            {totalKeluar}
+          </Text>
+
+          <Text style={styles.statLabel}>
+            Barang Keluar
+          </Text>
+        </View>
+
       </View>
 
+      {/* MENU UTAMA */}
       <Text style={styles.sectionTitle}>
         Menu Utama
       </Text>
 
       <View style={styles.menuContainer}>
         <Pressable style={styles.menuCard}>
-          <Text style={styles.menuIcon}>📦</Text>
+          <Text style={styles.menuIcon}>
+            📦
+          </Text>
+
           <View>
-            <Text style={styles.menuTitle}>Data Barang</Text>
+            <Text style={styles.menuTitle}>
+              Data Barang
+            </Text>
+
             <Text style={styles.menuDescription}>
               Kelola data barang gudang
             </Text>
@@ -101,9 +175,15 @@ export default function HomeScreens() {
         </Pressable>
 
         <Pressable style={styles.menuCard}>
-          <Text style={styles.menuIcon}>🔄</Text>
+          <Text style={styles.menuIcon}>
+            🔄
+          </Text>
+
           <View>
-            <Text style={styles.menuTitle}>Transaksi</Text>
+            <Text style={styles.menuTitle}>
+              Transaksi
+            </Text>
+
             <Text style={styles.menuDescription}>
               Kelola barang masuk dan keluar
             </Text>
@@ -111,9 +191,15 @@ export default function HomeScreens() {
         </Pressable>
 
         <Pressable style={styles.menuCard}>
-          <Text style={styles.menuIcon}>📋</Text>
+          <Text style={styles.menuIcon}>
+            📋
+          </Text>
+
           <View>
-            <Text style={styles.menuTitle}>Riwayat</Text>
+            <Text style={styles.menuTitle}>
+              Riwayat
+            </Text>
+
             <Text style={styles.menuDescription}>
               Lihat riwayat transaksi
             </Text>
@@ -121,6 +207,7 @@ export default function HomeScreens() {
         </Pressable>
       </View>
 
+      {/* INFORMASI */}
       <View style={styles.infoCard}>
         <Text style={styles.infoTitle}>
           Informasi
@@ -133,6 +220,7 @@ export default function HomeScreens() {
         </Text>
       </View>
 
+      {/* FOOTER */}
       <Text style={styles.footer}>
         PT APRIL Warehouse Management System
       </Text>
@@ -220,36 +308,41 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
 
+  // KARTU DASHBOARD 2 x 2
   statsContainer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
-    marginBottom: 28,
+    marginBottom: 25,
   },
 
   statCard: {
-    width: '31%',
+    width: '48%',
     backgroundColor: '#FFFFFF',
     borderRadius: 15,
-    paddingVertical: 17,
+    paddingVertical: 20,
+    paddingHorizontal: 12,
     alignItems: 'center',
+    marginBottom: 12,
   },
 
   statIcon: {
-    fontSize: 24,
-    marginBottom: 6,
+    fontSize: 26,
+    marginBottom: 8,
   },
 
   statNumber: {
-    fontSize: 20,
+    fontSize: 24,
     fontWeight: '800',
     color: '#0284C7',
   },
 
   statLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#6B7280',
-    marginTop: 4,
+    marginTop: 5,
     textAlign: 'center',
+    fontWeight: '600',
   },
 
   menuContainer: {
